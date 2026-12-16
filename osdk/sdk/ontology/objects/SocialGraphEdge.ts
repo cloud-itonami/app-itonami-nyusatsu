@@ -17,30 +17,33 @@ import type {
 
 export namespace SocialGraphEdge {
   export type PropertyKeys =
-    | 'actorId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'edgeId'
     | 'edgeType'
+    | 'edgeWeight'
     | 'egressPermitted'
+    | 'entityId'
     | 'establishedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revoked'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'weight';
+    | 'validationDigest';
 
   export interface Links {
-    readonly connectedActor: $SingleLinkAccessor<ProcurementActor>;
+    readonly actorRecord: $SingleLinkAccessor<ProcurementActor>;
+    readonly targetActorRecords: ProcurementActor.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actorId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,21 +53,27 @@ export namespace SocialGraphEdge {
     /**
      *   property status: active
      *
-     *   display name: 'EdgeId'
-     */
-    readonly edgeId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'EdgeType'
      */
     readonly edgeType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'EdgeWeight'
+     */
+    readonly edgeWeight: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -86,9 +95,21 @@ export namespace SocialGraphEdge {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Revoked'
+     */
+    readonly revoked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +122,6 @@ export namespace SocialGraphEdge {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Weight'
-     */
-    readonly weight: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +143,16 @@ export interface SocialGraphEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SocialGraphEdge';
-  primaryKeyApiName: 'edgeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SocialGraphEdge.ObjectSet;
     props: SocialGraphEdge.Props;
     linksType: SocialGraphEdge.Links;
     strictProps: SocialGraphEdge.StrictProps;
-    requiredProps: 'edgeId';
+    requiredProps: 'entityId';
     apiName: 'SocialGraphEdge';
-    description: 'A directed edge in the social graph connecting two procurement actors.';
+    description: 'A directed edge in the social graph connecting actors, established via establishSocialEdge action.';
     displayName: 'Social Graph Edge';
     icon: {
       type: 'blueprint';
@@ -146,24 +161,25 @@ export interface SocialGraphEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      connectedActor: $ObjectMetadata.Link<ProcurementActor, false>;
+      actorRecord: $ObjectMetadata.Link<ProcurementActor, false>;
+      targetActorRecords: $ObjectMetadata.Link<ProcurementActor, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'edgeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActorId'
+       *   display name: 'CanonicalTargetId'
        */
-      actorId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,21 +189,27 @@ export interface SocialGraphEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EdgeId'
-       */
-      edgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EdgeType'
        */
       edgeType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'EdgeWeight'
+       */
+      edgeWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +231,21 @@ export interface SocialGraphEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Revoked'
+       */
+      revoked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,16 +258,10 @@ export interface SocialGraphEdge extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Weight'
-       */
-      weight: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.SocialGraphEdge';
     status: 'ACTIVE';
-    titleProperty: 'edgeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +271,7 @@ export const SocialGraphEdge = {
   type: 'object',
   apiName: 'SocialGraphEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'edgeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SocialGraphEdge',

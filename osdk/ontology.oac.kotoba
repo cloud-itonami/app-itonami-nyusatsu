@@ -6,103 +6,122 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-nyusatsu")
   (:iri-base "https://itonami.cloud/ns/nyusatsu-procurement-graph#")
-
-  (class :nyusatsu-procurement-graph/ProcurementCharter
-    (:extends [:kotoba/Resource])
-    (:implements [:nyusatsu-procurement-graph/DomainGovernedArtifact])
-    (:primary-key :nyusatsu-procurement-graph/charterId)
-    (:required [:nyusatsu-procurement-graph/charterId :nyusatsu-procurement-graph/title :nyusatsu-procurement-graph/issuedAt :nyusatsu-procurement-graph/isActive :nyusatsu-procurement-graph/revisionCount])
-    (:invariant "A ProcurementCharter must have at least one authorized ProcurementActor before any ProcurementRecord can be linked to it.")
-    (:meaning "governance"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :nyusatsu-procurement-graph/ProcurementActor
     (:extends [:kotoba/Resource])
-    (:implements [:nyusatsu-procurement-graph/DomainGovernedArtifact])
-    (:primary-key :nyusatsu-procurement-graph/actorId)
-    (:required [:nyusatsu-procurement-graph/actorId :nyusatsu-procurement-graph/displayName :nyusatsu-procurement-graph/role :nyusatsu-procurement-graph/registeredAt :nyusatsu-procurement-graph/trustScore :nyusatsu-procurement-graph/charterId])
-    (:invariant "A ProcurementActor's trustScore must remain within [0.0, 1.0] and cannot be set directly; it is computed from SocialGraphEdge weights.")
-    (:meaning "validation"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nyusatsu-procurement-graph/entityId)
+    (:required [:nyusatsu-procurement-graph/entityId :nyusatsu-procurement-graph/didIdentifier :nyusatsu-procurement-graph/manifestUri :nyusatsu-procurement-graph/registrationTimestamp :nyusatsu-procurement-graph/activeStatus])
+    (:invariant "charter.validationDigest != nil AND charter.executionMode in ['VALIDATE_ONLY', 'VALIDATE_AND_EXECUTE']")
+    (:meaning "Enforces that a ProcurementCharter must have a valid validationDigest before executionMode can be set to VALIDATE_AND_EXECUTE."))
+
+  (class :nyusatsu-procurement-graph/ProcurementCharter
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nyusatsu-procurement-graph/entityId)
+    (:required [:nyusatsu-procurement-graph/entityId :nyusatsu-procurement-graph/charterCode :nyusatsu-procurement-graph/issuedTimestamp :nyusatsu-procurement-graph/statusLabel])
+    (:invariant "actor.didIdentifier != nil AND actor.manifestUri != nil AND actor.activeStatus == true")
+    (:meaning "Ensures that a ProcurementActor cannot be active without a valid DID identifier and manifest URI."))
 
   (class :nyusatsu-procurement-graph/ProcurementRecord
     (:extends [:kotoba/Resource])
-    (:implements [:nyusatsu-procurement-graph/DomainGovernedArtifact])
-    (:primary-key :nyusatsu-procurement-graph/recordId)
-    (:required [:nyusatsu-procurement-graph/recordId :nyusatsu-procurement-graph/sourceUri :nyusatsu-procurement-graph/normalizedAt :nyusatsu-procurement-graph/isNormalized :nyusatsu-procurement-graph/lineItemCount :nyusatsu-procurement-graph/charterId :nyusatsu-procurement-graph/actorId :nyusatsu-procurement-graph/batchId])
-    (:invariant "A ProcurementRecord cannot have isNormalized=true unless it belongs to a MurakumoIngestBatch with completedAt set.")
-    (:meaning "pipeline"))
-
-  (class :nyusatsu-procurement-graph/SocialGraphEdge
-    (:extends [:kotoba/Resource])
-    (:implements [:nyusatsu-procurement-graph/DomainGovernedArtifact])
-    (:primary-key :nyusatsu-procurement-graph/edgeId)
-    (:required [:nyusatsu-procurement-graph/edgeId :nyusatsu-procurement-graph/edgeType :nyusatsu-procurement-graph/weight :nyusatsu-procurement-graph/establishedAt :nyusatsu-procurement-graph/isActive :nyusatsu-procurement-graph/actorId])
-    (:invariant "The SocialGraphEdge graph must remain acyclic; establishing an edge that would create a cycle must be rejected.")
-    (:meaning "graph-integrity"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nyusatsu-procurement-graph/entityId)
+    (:required [:nyusatsu-procurement-graph/entityId :nyusatsu-procurement-graph/recordCode :nyusatsu-procurement-graph/normalizedPayload :nyusatsu-procurement-graph/ingestTimestamp :nyusatsu-procurement-graph/validationPassed])
+    (:invariant "batch.replayable == true AND batch.recordCount > 0 AND batch.ingestedAt != nil")
+    (:meaning "Guarantees that a replayable MurakumoIngestBatch must have a recordCount greater than zero and a valid ingestedAt timestamp."))
 
   (class :nyusatsu-procurement-graph/MurakumoIngestBatch
     (:extends [:kotoba/Resource])
-    (:implements [:nyusatsu-procurement-graph/DomainGovernedArtifact])
-    (:primary-key :nyusatsu-procurement-graph/batchId)
-    (:required [:nyusatsu-procurement-graph/batchId :nyusatsu-procurement-graph/sourceRegistry :nyusatsu-procurement-graph/startedAt :nyusatsu-procurement-graph/completedAt :nyusatsu-procurement-graph/recordCount])
-    (:invariant "A MurakumoIngestBatch identified by the same sourceRegistry and startedAt must not be ingested more than once.")
-    (:meaning "ingestion"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nyusatsu-procurement-graph/entityId)
+    (:required [:nyusatsu-procurement-graph/entityId :nyusatsu-procurement-graph/batchCode :nyusatsu-procurement-graph/recordCount :nyusatsu-procurement-graph/ingestedAt :nyusatsu-procurement-graph/replayable])
+    (:invariant "edge.revoked == false OR (edge.revoked == true AND edge.edgeWeight == 0.0)")
+    (:meaning "Prevents a revoked SocialGraphEdge from being re-established or having its weight modified."))
 
-  (relation :nyusatsu-procurement-graph/charterGovernsRecords
+  (class :nyusatsu-procurement-graph/SocialGraphEdge
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nyusatsu-procurement-graph/entityId)
+    (:required [:nyusatsu-procurement-graph/entityId :nyusatsu-procurement-graph/edgeType :nyusatsu-procurement-graph/edgeWeight :nyusatsu-procurement-graph/establishedAt :nyusatsu-procurement-graph/revoked])
+    (:invariant "record.validationPassed == true AND record.normalizedPayload != nil")
+    (:meaning "Requires that a ProcurementRecord must have passed validation before being linked to an active charter."))
+
+  (relation :nyusatsu-procurement-graph/actorCharter
+    (:from :nyusatsu-procurement-graph/ProcurementActor)
+    (:to :nyusatsu-procurement-graph/ProcurementCharter)
+    (:foreign-key :nyusatsu-procurement-graph/entityId))
+
+  (relation :nyusatsu-procurement-graph/charterRecord
     (:from :nyusatsu-procurement-graph/ProcurementCharter)
     (:to :nyusatsu-procurement-graph/ProcurementRecord)
-    (:foreign-key :nyusatsu-procurement-graph/charterId))
+    (:foreign-key :nyusatsu-procurement-graph/entityId))
 
-  (relation :nyusatsu-procurement-graph/actorParticipatesInRecord
-    (:from :nyusatsu-procurement-graph/ProcurementActor)
-    (:to :nyusatsu-procurement-graph/ProcurementRecord)
-    (:foreign-key :nyusatsu-procurement-graph/actorId))
-
-  (relation :nyusatsu-procurement-graph/actorConnectedViaEdge
-    (:from :nyusatsu-procurement-graph/ProcurementActor)
-    (:to :nyusatsu-procurement-graph/SocialGraphEdge)
-    (:foreign-key :nyusatsu-procurement-graph/actorId))
-
-  (relation :nyusatsu-procurement-graph/batchContainsRecords
+  (relation :nyusatsu-procurement-graph/batchRecord
     (:from :nyusatsu-procurement-graph/MurakumoIngestBatch)
     (:to :nyusatsu-procurement-graph/ProcurementRecord)
-    (:foreign-key :nyusatsu-procurement-graph/batchId))
+    (:foreign-key :nyusatsu-procurement-graph/entityId))
 
-  (relation :nyusatsu-procurement-graph/charterAuthorizesActor
-    (:from :nyusatsu-procurement-graph/ProcurementCharter)
+  (relation :nyusatsu-procurement-graph/actorEdge
+    (:from :nyusatsu-procurement-graph/ProcurementActor)
+    (:to :nyusatsu-procurement-graph/SocialGraphEdge)
+    (:foreign-key :nyusatsu-procurement-graph/entityId))
+
+  (relation :nyusatsu-procurement-graph/edgeActor
+    (:from :nyusatsu-procurement-graph/SocialGraphEdge)
     (:to :nyusatsu-procurement-graph/ProcurementActor)
-    (:foreign-key :nyusatsu-procurement-graph/charterId))
+    (:foreign-key :nyusatsu-procurement-graph/entityId))
 
-  (action :nyusatsu-procurement-graph/issue-charter
-    (:target :nyusatsu-procurement-graph/ProcurementCharter)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Issues a new procurement charter and sets its active state."))
+  (cross-relation :nyusatsu-procurement-graph/nyusatsuProcurementGraphToRepositoryAnchor
+    (:from :nyusatsu-procurement-graph/ProcurementActor)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :nyusatsu-procurement-graph/repositoryAnchorId))
+
+  (cross-relation :nyusatsu-procurement-graph/nyusatsuProcurementGraphToCanonicalParent
+    (:from :nyusatsu-procurement-graph/ProcurementActor)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :nyusatsu-procurement-graph/canonicalTargetId))
 
   (action :nyusatsu-procurement-graph/register-actor
     (:target :nyusatsu-procurement-graph/ProcurementActor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new procurement actor into the nyusatsu graph."))
+    (:meaning "Registers a new procurement actor from a DID manifest, validating identity and setting active status."))
 
-  (action :nyusatsu-procurement-graph/normalize-record
-    (:target :nyusatsu-procurement-graph/ProcurementRecord)
+  (action :nyusatsu-procurement-graph/issue-charter
+    (:target :nyusatsu-procurement-graph/ProcurementCharter)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Applies normalization rules to a procurement record via the nyusatsu normalize method."))
-
-  (action :nyusatsu-procurement-graph/establish-social-edge
-    (:target :nyusatsu-procurement-graph/SocialGraphEdge)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates a directed edge between two procurement actors in the social graph."))
+    (:meaning "Issues a new procurement charter with execution mode, egress posture, and validation digest."))
 
   (action :nyusatsu-procurement-graph/ingest-batch
     (:target :nyusatsu-procurement-graph/MurakumoIngestBatch)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new Murakumo ingest batch from a registered source."))
+    (:meaning "Ingests a batch of procurement records through the Murakumo pipeline and tracks provenance."))
+
+  (action :nyusatsu-procurement-graph/normalize-record
+    (:target :nyusatsu-procurement-graph/ProcurementRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Normalizes a raw procurement record payload and validates Kotoba invariants."))
+
+  (action :nyusatsu-procurement-graph/establish-social-edge
+    (:target :nyusatsu-procurement-graph/SocialGraphEdge)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a directed social graph edge between two actors with configurable weight and type."))
 
 )

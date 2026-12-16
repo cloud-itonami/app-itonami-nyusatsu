@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcurementRecord } from './ProcurementRecord.js';
 import type { ProcurementActor } from './ProcurementActor.js';
+import type { ProcurementRecord } from './ProcurementRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +18,38 @@ import type {
 
 export namespace ProcurementCharter {
   export type PropertyKeys =
-    | 'charterId'
+    | 'canonicalTargetId'
+    | 'charterCode'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'issuedAt'
-    | 'revisionCount'
-    | 'title'
+    | 'issuedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizedActors: ProcurementActor.ObjectSet;
-    readonly governedRecords: ProcurementRecord.ObjectSet;
+    readonly actorRecord: $SingleLinkAccessor<ProcurementActor>;
+    readonly recordEntries: ProcurementRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CharterId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly charterId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CharterCode'
+     */
+    readonly charterCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,6 +65,12 @@ export namespace ProcurementCharter {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -69,27 +83,27 @@ export namespace ProcurementCharter {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IssuedTimestamp'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly issuedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevisionCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly revisionCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'StatusLabel'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,16 +137,16 @@ export interface ProcurementCharter extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ProcurementCharter';
-  primaryKeyApiName: 'charterId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ProcurementCharter.ObjectSet;
     props: ProcurementCharter.Props;
     linksType: ProcurementCharter.Links;
     strictProps: ProcurementCharter.StrictProps;
-    requiredProps: 'charterId';
+    requiredProps: 'entityId';
     apiName: 'ProcurementCharter';
-    description: 'A governance charter that defines the scope and invariants of a nyusatsu procurement cycle.';
+    description: 'A governance charter that authorizes execution scope and egress posture for procurement operations.';
     displayName: 'Procurement Charter';
     icon: {
       type: 'blueprint';
@@ -141,25 +155,31 @@ export interface ProcurementCharter extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizedActors: $ObjectMetadata.Link<ProcurementActor, true>;
-      governedRecords: $ObjectMetadata.Link<ProcurementRecord, true>;
+      actorRecord: $ObjectMetadata.Link<ProcurementActor, false>;
+      recordEntries: $ObjectMetadata.Link<ProcurementRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'charterId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CharterId'
+       *   display name: 'CanonicalTargetId'
        */
-      charterId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CharterCode'
+       */
+      charterCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,6 +195,12 @@ export interface ProcurementCharter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -187,27 +213,27 @@ export interface ProcurementCharter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IssuedTimestamp'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      issuedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevisionCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      revisionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'StatusLabel'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,7 +249,7 @@ export interface ProcurementCharter extends $ObjectTypeDefinition {
     };
     rid: 'ri.ProcurementCharter';
     status: 'ACTIVE';
-    titleProperty: 'charterId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +259,7 @@ export const ProcurementCharter = {
   type: 'object',
   apiName: 'ProcurementCharter',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'charterId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ProcurementCharter',

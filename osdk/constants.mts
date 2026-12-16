@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.nyusatsuprocurementgraph" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiNyusatsu" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Nyusatsu Procurement Graph" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for tracking nyusatsu (procurement) artifacts, actors, and social-graph relationships within the Murakumo ingestion pipeline." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Governed procurement ontology for the Murakumo ingest pipeline, modelling actors, charters, records, batches, and social-graph edges with Kotoba-enforced invariants." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "nyusatsuProcurementGraphToRepositoryAnchor",
+    "fromObject": "ProcurementActor",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "nyusatsuProcurementGraphToCanonicalParent",
+    "fromObject": "ProcurementActor",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
 export const SDK_PACKAGE_NAME = "@itonami/nyusatsu-procurement-graph-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,32 +39,32 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProcurementCharter": "charterId",
-  "ProcurementActor": "actorId",
-  "ProcurementRecord": "recordId",
-  "SocialGraphEdge": "edgeId",
-  "MurakumoIngestBatch": "batchId"
+  "ProcurementActor": "entityId",
+  "ProcurementCharter": "entityId",
+  "ProcurementRecord": "entityId",
+  "MurakumoIngestBatch": "entityId",
+  "SocialGraphEdge": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "issue-charter": {
-    "objectType": "ProcurementCharter",
-    "primaryKey": "charterId"
-  },
   "register-actor": {
     "objectType": "ProcurementActor",
-    "primaryKey": "actorId"
+    "primaryKey": "entityId"
   },
-  "normalize-record": {
-    "objectType": "ProcurementRecord",
-    "primaryKey": "recordId"
-  },
-  "establish-social-edge": {
-    "objectType": "SocialGraphEdge",
-    "primaryKey": "edgeId"
+  "issue-charter": {
+    "objectType": "ProcurementCharter",
+    "primaryKey": "entityId"
   },
   "ingest-batch": {
     "objectType": "MurakumoIngestBatch",
-    "primaryKey": "batchId"
+    "primaryKey": "entityId"
+  },
+  "normalize-record": {
+    "objectType": "ProcurementRecord",
+    "primaryKey": "entityId"
+  },
+  "establish-social-edge": {
+    "objectType": "SocialGraphEdge",
+    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

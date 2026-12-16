@@ -17,35 +17,38 @@ import type {
 
 export namespace MurakumoIngestBatch {
   export type PropertyKeys =
-    | 'batchId'
-    | 'completedAt'
+    | 'batchCode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ingestedAt'
+    | 'ontologyVerificationState'
     | 'recordCount'
-    | 'sourceRegistry'
-    | 'startedAt'
+    | 'replayable'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ingestedRecords: ProcurementRecord.ObjectSet;
+    readonly recordEntries: ProcurementRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchId'
+     *   display name: 'BatchCode'
      */
-    readonly batchId: $PropType['string'];
+    readonly batchCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,6 +64,12 @@ export namespace MurakumoIngestBatch {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +82,33 @@ export namespace MurakumoIngestBatch {
     /**
      *   property status: active
      *
+     *   display name: 'IngestedAt'
+     */
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RecordCount'
      */
     readonly recordCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceRegistry'
+     *   display name: 'Replayable'
      */
-    readonly sourceRegistry: $PropType['string'] | undefined;
+    readonly replayable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +142,16 @@ export interface MurakumoIngestBatch extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MurakumoIngestBatch';
-  primaryKeyApiName: 'batchId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MurakumoIngestBatch.ObjectSet;
     props: MurakumoIngestBatch.Props;
     linksType: MurakumoIngestBatch.Links;
     strictProps: MurakumoIngestBatch.StrictProps;
-    requiredProps: 'batchId';
+    requiredProps: 'entityId';
     apiName: 'MurakumoIngestBatch';
-    description: 'A batch of records ingested through the Murakumo pipeline for nyusatsu processing.';
+    description: 'A batch of records ingested through the Murakumo pipeline, tracked for provenance and replay.';
     displayName: 'Murakumo Ingest Batch';
     icon: {
       type: 'blueprint';
@@ -139,30 +160,30 @@ export interface MurakumoIngestBatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ingestedRecords: $ObjectMetadata.Link<ProcurementRecord, true>;
+      recordEntries: $ObjectMetadata.Link<ProcurementRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'batchId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BatchId'
+       *   display name: 'BatchCode'
        */
-      batchId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      batchCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,6 +199,12 @@ export interface MurakumoIngestBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +217,33 @@ export interface MurakumoIngestBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IngestedAt'
+       */
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RecordCount'
        */
       recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceRegistry'
+       *   display name: 'Replayable'
        */
-      sourceRegistry: $PropertyDef<'string', 'nullable', 'single'>;
+      replayable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface MurakumoIngestBatch extends $ObjectTypeDefinition {
     };
     rid: 'ri.MurakumoIngestBatch';
     status: 'ACTIVE';
-    titleProperty: 'batchId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const MurakumoIngestBatch = {
   type: 'object',
   apiName: 'MurakumoIngestBatch',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'batchId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MurakumoIngestBatch',

@@ -11,20 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace normalizeRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorId: {
-      displayName: 'ActorId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    batchId: {
-      displayName: 'BatchId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    charterId: {
-      displayName: 'CharterId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -41,6 +29,12 @@ export namespace normalizeRecord {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,34 +47,34 @@ export namespace normalizeRecord {
       nullable: false;
       type: 'string';
     };
-    isNormalized: {
-      displayName: 'IsNormalized';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lineItemCount: {
-      displayName: 'LineItemCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    normalizedAt: {
-      displayName: 'NormalizedAt';
+    ingestTimestamp: {
+      displayName: 'IngestTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    recordId: {
-      displayName: 'RecordId';
+    normalizedPayload: {
+      displayName: 'NormalizedPayload';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceUri: {
-      displayName: 'SourceUri';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordCode: {
+      displayName: 'RecordCode';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -95,45 +89,51 @@ export namespace normalizeRecord {
       nullable: false;
       type: 'string';
     };
+    validationPassed: {
+      displayName: 'ValidationPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Applies normalization rules to a procurement record via the nyusatsu normalize method.
+   * Normalizes a raw procurement record payload and validates Kotoba invariants.
    */
   export interface Params {
-    readonly actorId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly batchId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly charterId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isNormalized: ActionParam.PrimitiveType<'boolean'>;
+    readonly ingestTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lineItemCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly normalizedPayload: ActionParam.PrimitiveType<'string'>;
 
-    readonly normalizedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordId: ActionParam.PrimitiveType<'string'>;
+    readonly recordCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceUri: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly validationPassed?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Applies normalization rules to a procurement record via the nyusatsu normalize method.
+     * Normalizes a raw procurement record payload and validates Kotoba invariants.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: normalizeRecord.Params,
@@ -148,31 +148,31 @@ export namespace normalizeRecord {
 }
 
 /**
- * Applies normalization rules to a procurement record via the nyusatsu normalize method.
+ * Normalizes a raw procurement record payload and validates Kotoba invariants.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [actorId]
- * @param {ActionParam.PrimitiveType<"string">} [batchId]
- * @param {ActionParam.PrimitiveType<"string">} [charterId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isNormalized
- * @param {ActionParam.PrimitiveType<"integer">} [lineItemCount]
- * @param {ActionParam.PrimitiveType<"timestamp">} normalizedAt
- * @param {ActionParam.PrimitiveType<"string">} recordId
- * @param {ActionParam.PrimitiveType<"string">} sourceUri
+ * @param {ActionParam.PrimitiveType<"timestamp">} ingestTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} normalizedPayload
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} recordCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [validationPassed]
  */
 export interface normalizeRecord extends ActionDefinition<normalizeRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'normalizeRecord';
-    description: 'Applies normalization rules to a procurement record via the nyusatsu normalize method.';
+    description: 'Normalizes a raw procurement record payload and validates Kotoba invariants.';
     displayName: 'Normalize Record';
     modifiedEntities: {
       ProcurementRecord: {

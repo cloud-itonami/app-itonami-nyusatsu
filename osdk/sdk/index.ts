@@ -5,7 +5,9 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
+  RepositoryAnchor,
   MurakumoIngestBatch,
+  SekaiShushuDomain,
   ProcurementActor,
   ProcurementCharter,
   ProcurementRecord,

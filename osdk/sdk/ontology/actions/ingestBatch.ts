@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestBatch {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    batchId: {
-      displayName: 'BatchId';
+    batchCode: {
+      displayName: 'BatchCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    completedAt: {
-      displayName: 'CompletedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,6 +35,12 @@ export namespace ingestBatch {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,23 +53,35 @@ export namespace ingestBatch {
       nullable: false;
       type: 'string';
     };
-    recordCount: {
-      displayName: 'RecordCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    sourceRegistry: {
-      displayName: 'SourceRegistry';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    startedAt: {
-      displayName: 'StartedAt';
+    ingestedAt: {
+      displayName: 'IngestedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordCount: {
+      displayName: 'RecordCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    replayable: {
+      displayName: 'Replayable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,26 +98,32 @@ export namespace ingestBatch {
   };
 
   /**
-   * Initiates a new Murakumo ingest batch from a registered source.
+   * Ingests a batch of procurement records through the Murakumo pipeline and tracks provenance.
    */
   export interface Params {
-    readonly batchId: ActionParam.PrimitiveType<'string'>;
+    readonly batchCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly recordCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ingestedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly sourceRegistry: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly recordCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly replayable?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace ingestBatch {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new Murakumo ingest batch from a registered source.
+     * Ingests a batch of procurement records through the Murakumo pipeline and tracks provenance.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestBatch.Params,
@@ -124,28 +148,31 @@ export namespace ingestBatch {
 }
 
 /**
- * Initiates a new Murakumo ingest batch from a registered source.
+ * Ingests a batch of procurement records through the Murakumo pipeline and tracks provenance.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} batchId
- * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
+ * @param {ActionParam.PrimitiveType<"string">} batchCode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [recordCount]
- * @param {ActionParam.PrimitiveType<"string">} sourceRegistry
- * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} ingestedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} recordCount
+ * @param {ActionParam.PrimitiveType<"boolean">} [replayable]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestBatch extends ActionDefinition<ingestBatch.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestBatch';
-    description: 'Initiates a new Murakumo ingest batch from a registered source.';
+    description: 'Ingests a batch of procurement records through the Murakumo pipeline and tracks provenance.';
     displayName: 'Ingest Batch';
     modifiedEntities: {
       MurakumoIngestBatch: {
