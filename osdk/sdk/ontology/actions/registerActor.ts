@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerActor {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorId: {
-      displayName: 'ActorId';
+    activeStatus: {
+      displayName: 'ActiveStatus';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
-    charterId: {
-      displayName: 'CharterId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,8 +29,8 @@ export namespace registerActor {
       nullable: false;
       type: 'timestamp';
     };
-    displayName: {
-      displayName: 'DisplayName';
+    didIdentifier: {
+      displayName: 'DidIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -40,6 +40,12 @@ export namespace registerActor {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,23 +59,29 @@ export namespace registerActor {
       nullable: false;
       type: 'string';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    role: {
-      displayName: 'Role';
+    manifestUri: {
+      displayName: 'ManifestUri';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    trustScore: {
-      displayName: 'TrustScore';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace registerActor {
   };
 
   /**
-   * Registers a new procurement actor into the nyusatsu graph.
+   * Registers a new procurement actor from a DID manifest, validating identity and setting active status.
    */
   export interface Params {
-    readonly actorId: ActionParam.PrimitiveType<'string'>;
+    readonly activeStatus?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly charterId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly displayName: ActionParam.PrimitiveType<'string'>;
+    readonly didIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly manifestUri: ActionParam.PrimitiveType<'string'>;
 
-    readonly role: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly trustScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerActor {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new procurement actor into the nyusatsu graph.
+     * Registers a new procurement actor from a DID manifest, validating identity and setting active status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerActor.Params,
@@ -132,29 +148,31 @@ export namespace registerActor {
 }
 
 /**
- * Registers a new procurement actor into the nyusatsu graph.
+ * Registers a new procurement actor from a DID manifest, validating identity and setting active status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actorId
- * @param {ActionParam.PrimitiveType<"string">} [charterId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [activeStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} displayName
+ * @param {ActionParam.PrimitiveType<"string">} didIdentifier
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
- * @param {ActionParam.PrimitiveType<"string">} role
- * @param {ActionParam.PrimitiveType<"double">} [trustScore]
+ * @param {ActionParam.PrimitiveType<"string">} manifestUri
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerActor extends ActionDefinition<registerActor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerActor';
-    description: 'Registers a new procurement actor into the nyusatsu graph.';
+    description: 'Registers a new procurement actor from a DID manifest, validating identity and setting active status.';
     displayName: 'Register Actor';
     modifiedEntities: {
       ProcurementActor: {

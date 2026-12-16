@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace establishSocialEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorId: {
-      displayName: 'ActorId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -23,23 +23,29 @@ export namespace establishSocialEdge {
       nullable: false;
       type: 'timestamp';
     };
-    edgeId: {
-      displayName: 'EdgeId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     edgeType: {
       displayName: 'EdgeType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    edgeWeight: {
+      displayName: 'EdgeWeight';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     establishedAt: {
       displayName: 'EstablishedAt';
@@ -59,8 +65,20 @@ export namespace establishSocialEdge {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revoked: {
+      displayName: 'Revoked';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -77,27 +95,23 @@ export namespace establishSocialEdge {
       nullable: false;
       type: 'string';
     };
-    weight: {
-      displayName: 'Weight';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
   };
 
   /**
-   * Creates a directed edge between two procurement actors in the social graph.
+   * Creates a directed social graph edge between two actors with configurable weight and type.
    */
   export interface Params {
-    readonly actorId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly edgeId: ActionParam.PrimitiveType<'string'>;
-
     readonly edgeType: ActionParam.PrimitiveType<'string'>;
 
+    readonly edgeWeight: ActionParam.PrimitiveType<'double'>;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly establishedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,19 +119,21 @@ export namespace establishSocialEdge {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revoked?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly weight: ActionParam.PrimitiveType<'double'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a directed edge between two procurement actors in the social graph.
+     * Creates a directed social graph edge between two actors with configurable weight and type.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: establishSocialEdge.Params,
@@ -132,29 +148,31 @@ export namespace establishSocialEdge {
 }
 
 /**
- * Creates a directed edge between two procurement actors in the social graph.
+ * Creates a directed social graph edge between two actors with configurable weight and type.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [actorId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} edgeId
  * @param {ActionParam.PrimitiveType<"string">} edgeType
+ * @param {ActionParam.PrimitiveType<"double">} edgeWeight
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"timestamp">} establishedAt
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [revoked]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"double">} weight
  */
 export interface establishSocialEdge extends ActionDefinition<establishSocialEdge.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'establishSocialEdge';
-    description: 'Creates a directed edge between two procurement actors in the social graph.';
+    description: 'Creates a directed social graph edge between two actors with configurable weight and type.';
     displayName: 'Establish Social Edge';
     modifiedEntities: {
       SocialGraphEdge: {

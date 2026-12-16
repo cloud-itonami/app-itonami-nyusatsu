@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcurementRecord } from './ProcurementRecord.js';
-import type { SocialGraphEdge } from './SocialGraphEdge.js';
 import type { ProcurementCharter } from './ProcurementCharter.js';
+import type { SocialGraphEdge } from './SocialGraphEdge.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,38 +20,42 @@ import type {
 
 export namespace ProcurementActor {
   export type PropertyKeys =
-    | 'actorId'
-    | 'charterId'
+    | 'activeStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'displayName'
+    | 'didIdentifier'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'registeredAt'
-    | 'role'
-    | 'trustScore'
+    | 'manifestUri'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizingCharter: $SingleLinkAccessor<ProcurementCharter>;
-    readonly outgoingEdges: SocialGraphEdge.ObjectSet;
-    readonly participatedRecords: ProcurementRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly charterRecords: ProcurementCharter.ObjectSet;
+    readonly edgeRecord: $SingleLinkAccessor<SocialGraphEdge>;
+    readonly edgeRecords: SocialGraphEdge.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorId'
+     *   display name: 'ActiveStatus'
      */
-    readonly actorId: $PropType['string'];
+    readonly activeStatus: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CharterId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly charterId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,15 +65,21 @@ export namespace ProcurementActor {
     /**
      *   property status: active
      *
-     *   display name: 'DisplayName'
+     *   display name: 'DidIdentifier'
      */
-    readonly displayName: $PropType['string'] | undefined;
+    readonly didIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -84,21 +95,27 @@ export namespace ProcurementActor {
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'ManifestUri'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly manifestUri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Role'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly role: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TrustScore'
+     *   display name: 'RegistrationTimestamp'
      */
-    readonly trustScore: $PropType['double'] | undefined;
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,16 +149,16 @@ export interface ProcurementActor extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ProcurementActor';
-  primaryKeyApiName: 'actorId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ProcurementActor.ObjectSet;
     props: ProcurementActor.Props;
     linksType: ProcurementActor.Links;
     strictProps: ProcurementActor.StrictProps;
-    requiredProps: 'actorId';
+    requiredProps: 'entityId';
     apiName: 'ProcurementActor';
-    description: 'An entity (person or organization) participating in the nyusatsu procurement process.';
+    description: 'A registered participant in the procurement graph, identified by a DID and manifest.';
     displayName: 'Procurement Actor';
     icon: {
       type: 'blueprint';
@@ -150,32 +167,34 @@ export interface ProcurementActor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizingCharter: $ObjectMetadata.Link<ProcurementCharter, false>;
-      outgoingEdges: $ObjectMetadata.Link<SocialGraphEdge, true>;
-      participatedRecords: $ObjectMetadata.Link<ProcurementRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      charterRecords: $ObjectMetadata.Link<ProcurementCharter, true>;
+      edgeRecord: $ObjectMetadata.Link<SocialGraphEdge, false>;
+      edgeRecords: $ObjectMetadata.Link<SocialGraphEdge, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'actorId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActorId'
+       *   display name: 'ActiveStatus'
        */
-      actorId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      activeStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CharterId'
+       *   display name: 'CanonicalTargetId'
        */
-      charterId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +204,21 @@ export interface ProcurementActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DisplayName'
+       *   display name: 'DidIdentifier'
        */
-      displayName: $PropertyDef<'string', 'nullable', 'single'>;
+      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,21 +234,27 @@ export interface ProcurementActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'ManifestUri'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      manifestUri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Role'
+       *   display name: 'OntologyVerificationState'
        */
-      role: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TrustScore'
+       *   display name: 'RegistrationTimestamp'
        */
-      trustScore: $PropertyDef<'double', 'nullable', 'single'>;
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -239,7 +270,7 @@ export interface ProcurementActor extends $ObjectTypeDefinition {
     };
     rid: 'ri.ProcurementActor';
     status: 'ACTIVE';
-    titleProperty: 'actorId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -249,7 +280,7 @@ export const ProcurementActor = {
   type: 'object',
   apiName: 'ProcurementActor',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'actorId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ProcurementActor',

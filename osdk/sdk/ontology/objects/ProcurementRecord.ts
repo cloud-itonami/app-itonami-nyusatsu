@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProcurementCharter } from './ProcurementCharter.js';
-import type { ProcurementActor } from './ProcurementActor.js';
 import type { MurakumoIngestBatch } from './MurakumoIngestBatch.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,46 +18,33 @@ import type {
 
 export namespace ProcurementRecord {
   export type PropertyKeys =
-    | 'actorId'
-    | 'batchId'
-    | 'charterId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isNormalized'
-    | 'lineItemCount'
-    | 'normalizedAt'
-    | 'recordId'
-    | 'sourceUri'
+    | 'ingestTimestamp'
+    | 'normalizedPayload'
+    | 'ontologyVerificationState'
+    | 'recordCode'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'validationPassed';
 
   export interface Links {
-    readonly governingCharter: $SingleLinkAccessor<ProcurementCharter>;
-    readonly participatingActor: $SingleLinkAccessor<ProcurementActor>;
-    readonly sourceBatch: $SingleLinkAccessor<MurakumoIngestBatch>;
+    readonly batchRecord: $SingleLinkAccessor<MurakumoIngestBatch>;
+    readonly charterRecord: $SingleLinkAccessor<ProcurementCharter>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actorId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'BatchId'
-     */
-    readonly batchId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CharterId'
-     */
-    readonly charterId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,6 +60,12 @@ export namespace ProcurementRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -86,33 +78,33 @@ export namespace ProcurementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsNormalized'
+     *   display name: 'IngestTimestamp'
      */
-    readonly isNormalized: $PropType['boolean'] | undefined;
+    readonly ingestTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineItemCount'
+     *   display name: 'NormalizedPayload'
      */
-    readonly lineItemCount: $PropType['integer'] | undefined;
+    readonly normalizedPayload: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NormalizedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly normalizedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordId'
+     *   display name: 'RecordCode'
      */
-    readonly recordId: $PropType['string'];
+    readonly recordCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceUri'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceUri: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,6 +117,12 @@ export namespace ProcurementRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationPassed'
+     */
+    readonly validationPassed: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,16 +144,16 @@ export interface ProcurementRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ProcurementRecord';
-  primaryKeyApiName: 'recordId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ProcurementRecord.ObjectSet;
     props: ProcurementRecord.Props;
     linksType: ProcurementRecord.Links;
     strictProps: ProcurementRecord.StrictProps;
-    requiredProps: 'recordId';
+    requiredProps: 'entityId';
     apiName: 'ProcurementRecord';
-    description: 'An individual procurement record ingested and normalized through the nyusatsu pipeline.';
+    description: 'A normalized procurement record produced by the normalize pipeline, linked to actors and charters.';
     displayName: 'Procurement Record';
     icon: {
       type: 'blueprint';
@@ -164,38 +162,25 @@ export interface ProcurementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingCharter: $ObjectMetadata.Link<ProcurementCharter, false>;
-      participatingActor: $ObjectMetadata.Link<ProcurementActor, false>;
-      sourceBatch: $ObjectMetadata.Link<MurakumoIngestBatch, false>;
+      batchRecord: $ObjectMetadata.Link<MurakumoIngestBatch, false>;
+      charterRecord: $ObjectMetadata.Link<ProcurementCharter, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'recordId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActorId'
+       *   display name: 'CanonicalTargetId'
        */
-      actorId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BatchId'
-       */
-      batchId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CharterId'
-       */
-      charterId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,6 +196,12 @@ export interface ProcurementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -223,33 +214,33 @@ export interface ProcurementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsNormalized'
+       *   display name: 'IngestTimestamp'
        */
-      isNormalized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ingestTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineItemCount'
+       *   display name: 'NormalizedPayload'
        */
-      lineItemCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      normalizedPayload: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NormalizedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      normalizedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordId'
+       *   display name: 'RecordCode'
        */
-      recordId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      recordCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceUri'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceUri: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -262,10 +253,16 @@ export interface ProcurementRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationPassed'
+       */
+      validationPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.ProcurementRecord';
     status: 'ACTIVE';
-    titleProperty: 'recordId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +272,7 @@ export const ProcurementRecord = {
   type: 'object',
   apiName: 'ProcurementRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'recordId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ProcurementRecord',

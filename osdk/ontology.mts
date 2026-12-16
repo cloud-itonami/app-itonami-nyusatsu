@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,97 +34,142 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-nyusatsu under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objProcurementCharter = defineObject({
-  apiName: "ProcurementCharter",
-  displayName: "Procurement Charter",
-  pluralDisplayName: "Procurement Charters",
-  description: "A governance charter that defines the scope and invariants of a nyusatsu procurement cycle.",
-  primaryKeyPropertyApiName: "charterId",
-  titlePropertyApiName: "charterId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    charterId: str(),
-    title: str(),
-    issuedAt: ts(),
-    isActive: bool(),
-    revisionCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objProcurementActor = defineObject({
   apiName: "ProcurementActor",
   displayName: "Procurement Actor",
   pluralDisplayName: "Procurement Actors",
-  description: "An entity (person or organization) participating in the nyusatsu procurement process.",
-  primaryKeyPropertyApiName: "actorId",
-  titlePropertyApiName: "actorId",
+  description: "A registered participant in the procurement graph, identified by a DID and manifest.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    actorId: str(),
-    displayName: str(),
-    role: str(),
-    registeredAt: ts(),
-    trustScore: dbl(),
-    charterId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    didIdentifier: str(),
+    manifestUri: str(),
+    registrationTimestamp: ts(),
+    activeStatus: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objProcurementCharter = defineObject({
+  apiName: "ProcurementCharter",
+  displayName: "Procurement Charter",
+  pluralDisplayName: "Procurement Charters",
+  description: "A governance charter that authorizes execution scope and egress posture for procurement operations.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    charterCode: str(),
+    issuedTimestamp: ts(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,47 +179,23 @@ export const objProcurementRecord = defineObject({
   apiName: "ProcurementRecord",
   displayName: "Procurement Record",
   pluralDisplayName: "Procurement Records",
-  description: "An individual procurement record ingested and normalized through the nyusatsu pipeline.",
-  primaryKeyPropertyApiName: "recordId",
-  titlePropertyApiName: "recordId",
+  description: "A normalized procurement record produced by the normalize pipeline, linked to actors and charters.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    recordId: str(),
-    sourceUri: str(),
-    normalizedAt: ts(),
-    isNormalized: bool(),
-    lineItemCount: int(),
-    charterId: str(),
-    actorId: str(),
-    batchId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSocialGraphEdge = defineObject({
-  apiName: "SocialGraphEdge",
-  displayName: "Social Graph Edge",
-  pluralDisplayName: "Social Graph Edges",
-  description: "A directed edge in the social graph connecting two procurement actors.",
-  primaryKeyPropertyApiName: "edgeId",
-  titlePropertyApiName: "edgeId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    edgeId: str(),
-    edgeType: str(),
-    weight: dbl(),
-    establishedAt: ts(),
-    isActive: bool(),
-    actorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    recordCode: str(),
+    normalizedPayload: str(),
+    ingestTimestamp: ts(),
+    validationPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,170 +205,226 @@ export const objMurakumoIngestBatch = defineObject({
   apiName: "MurakumoIngestBatch",
   displayName: "Murakumo Ingest Batch",
   pluralDisplayName: "Murakumo Ingest Batchs",
-  description: "A batch of records ingested through the Murakumo pipeline for nyusatsu processing.",
-  primaryKeyPropertyApiName: "batchId",
-  titlePropertyApiName: "batchId",
+  description: "A batch of records ingested through the Murakumo pipeline, tracked for provenance and replay.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    batchId: str(),
-    sourceRegistry: str(),
-    startedAt: ts(),
-    completedAt: ts(),
+    entityId: str(),
+    batchCode: str(),
     recordCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    ingestedAt: ts(),
+    replayable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCharterGovernsRecords = defineLink({
-  apiName: "charterGovernsRecords",
+export const objSocialGraphEdge = defineObject({
+  apiName: "SocialGraphEdge",
+  displayName: "Social Graph Edge",
+  pluralDisplayName: "Social Graph Edges",
+  description: "A directed edge in the social graph connecting actors, established via establishSocialEdge action.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    edgeType: str(),
+    edgeWeight: dbl(),
+    establishedAt: ts(),
+    revoked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkActorCharter = defineLink({
+  apiName: "actorCharter",
+  one: {
+    object: objProcurementActor,
+    metadata: {
+      apiName: "charterRecords",
+      displayName: "charterRecords",
+      pluralDisplayName: "charterRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProcurementCharter,
+    metadata: {
+      apiName: "actorRecord",
+      displayName: "actorRecord",
+      pluralDisplayName: "actorRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCharterRecord = defineLink({
+  apiName: "charterRecord",
   one: {
     object: objProcurementCharter,
     metadata: {
-      apiName: "governedRecords",
-      displayName: "governedRecords",
-      pluralDisplayName: "governedRecords",
+      apiName: "recordEntries",
+      displayName: "recordEntries",
+      pluralDisplayName: "recordEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objProcurementRecord,
     metadata: {
-      apiName: "governingCharter",
-      displayName: "governingCharter",
-      pluralDisplayName: "governingCharter",
+      apiName: "charterRecord",
+      displayName: "charterRecord",
+      pluralDisplayName: "charterRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "charterId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkActorParticipatesInRecord = defineLink({
-  apiName: "actorParticipatesInRecord",
+export const linkBatchRecord = defineLink({
+  apiName: "batchRecord",
   one: {
-    object: objProcurementActor,
+    object: objMurakumoIngestBatch,
     metadata: {
-      apiName: "participatedRecords",
-      displayName: "participatedRecords",
-      pluralDisplayName: "participatedRecords",
+      apiName: "recordEntries",
+      displayName: "recordEntries",
+      pluralDisplayName: "recordEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objProcurementRecord,
     metadata: {
-      apiName: "participatingActor",
-      displayName: "participatingActor",
-      pluralDisplayName: "participatingActor",
+      apiName: "batchRecord",
+      displayName: "batchRecord",
+      pluralDisplayName: "batchRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "actorId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkActorConnectedViaEdge = defineLink({
-  apiName: "actorConnectedViaEdge",
+export const linkActorEdge = defineLink({
+  apiName: "actorEdge",
   one: {
     object: objProcurementActor,
     metadata: {
-      apiName: "outgoingEdges",
-      displayName: "outgoingEdges",
-      pluralDisplayName: "outgoingEdges",
+      apiName: "edgeRecords",
+      displayName: "edgeRecords",
+      pluralDisplayName: "edgeRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSocialGraphEdge,
     metadata: {
-      apiName: "connectedActor",
-      displayName: "connectedActor",
-      pluralDisplayName: "connectedActor",
+      apiName: "actorRecord",
+      displayName: "actorRecord",
+      pluralDisplayName: "actorRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "actorId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkBatchContainsRecords = defineLink({
-  apiName: "batchContainsRecords",
+export const linkEdgeActor = defineLink({
+  apiName: "edgeActor",
   one: {
-    object: objMurakumoIngestBatch,
+    object: objSocialGraphEdge,
     metadata: {
-      apiName: "ingestedRecords",
-      displayName: "ingestedRecords",
-      pluralDisplayName: "ingestedRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objProcurementRecord,
-    metadata: {
-      apiName: "sourceBatch",
-      displayName: "sourceBatch",
-      pluralDisplayName: "sourceBatch",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "batchId",
-});
-
-export const linkCharterAuthorizesActor = defineLink({
-  apiName: "charterAuthorizesActor",
-  one: {
-    object: objProcurementCharter,
-    metadata: {
-      apiName: "authorizedActors",
-      displayName: "authorizedActors",
-      pluralDisplayName: "authorizedActors",
+      apiName: "targetActorRecords",
+      displayName: "targetActorRecords",
+      pluralDisplayName: "targetActorRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objProcurementActor,
     metadata: {
-      apiName: "authorizingCharter",
-      displayName: "authorizingCharter",
-      pluralDisplayName: "authorizingCharter",
+      apiName: "edgeRecord",
+      displayName: "edgeRecord",
+      pluralDisplayName: "edgeRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "charterId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionIssueCharter = defineCreateObjectAction({
-  objectType: objProcurementCharter,
-  apiName: "issue-charter",
-  displayName: "Issue Charter",
-  description: "Issues a new procurement charter and sets its active state.",
-  status: "active",
-  parameterConfiguration: {
-    charterId: reqStr(),
-    title: reqStr(),
-    issuedAt: reqTs(),
-    isActive: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "nyusatsuProcurementGraphToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "nyusatsuProcurementGraphGovernedRecords",
+      displayName: "nyusatsuProcurementGraphGovernedRecords",
+      pluralDisplayName: "nyusatsuProcurementGraphGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objProcurementActor,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "nyusatsuProcurementGraphToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "nyusatsuProcurementGraphDomainItems",
+      displayName: "nyusatsuProcurementGraphDomainItems",
+      pluralDisplayName: "nyusatsuProcurementGraphDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProcurementActor,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterActor = defineCreateObjectAction({
   objectType: objProcurementActor,
   apiName: "register-actor",
   displayName: "Register Actor",
-  description: "Registers a new procurement actor into the nyusatsu graph.",
+  description: "Registers a new procurement actor from a DID manifest, validating identity and setting active status.",
   status: "active",
   parameterConfiguration: {
-    actorId: reqStr(),
-    displayName: reqStr(),
-    role: reqStr(),
-    registeredAt: reqTs(),
+    entityId: reqStr(),
+    didIdentifier: reqStr(),
+    manifestUri: reqStr(),
+    registrationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -353,36 +433,17 @@ export const actionRegisterActor = defineCreateObjectAction({
   },
 });
 
-export const actionNormalizeRecord = defineCreateObjectAction({
-  objectType: objProcurementRecord,
-  apiName: "normalize-record",
-  displayName: "Normalize Record",
-  description: "Applies normalization rules to a procurement record via the nyusatsu normalize method.",
+export const actionIssueCharter = defineCreateObjectAction({
+  objectType: objProcurementCharter,
+  apiName: "issue-charter",
+  displayName: "Issue Charter",
+  description: "Issues a new procurement charter with execution mode, egress posture, and validation digest.",
   status: "active",
   parameterConfiguration: {
-    recordId: reqStr(),
-    sourceUri: reqStr(),
-    normalizedAt: reqTs(),
-    isNormalized: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEstablishSocialEdge = defineCreateObjectAction({
-  objectType: objSocialGraphEdge,
-  apiName: "establish-social-edge",
-  displayName: "Establish Social Edge",
-  description: "Creates a directed edge between two procurement actors in the social graph.",
-  status: "active",
-  parameterConfiguration: {
-    edgeId: reqStr(),
-    edgeType: reqStr(),
-    weight: reqDbl(),
-    establishedAt: reqTs(),
+    entityId: reqStr(),
+    charterCode: reqStr(),
+    issuedTimestamp: reqTs(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -395,13 +456,51 @@ export const actionIngestBatch = defineCreateObjectAction({
   objectType: objMurakumoIngestBatch,
   apiName: "ingest-batch",
   displayName: "Ingest Batch",
-  description: "Initiates a new Murakumo ingest batch from a registered source.",
+  description: "Ingests a batch of procurement records through the Murakumo pipeline and tracks provenance.",
   status: "active",
   parameterConfiguration: {
-    batchId: reqStr(),
-    sourceRegistry: reqStr(),
-    startedAt: reqTs(),
-    completedAt: reqTs(),
+    entityId: reqStr(),
+    batchCode: reqStr(),
+    recordCount: reqInt(),
+    ingestedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionNormalizeRecord = defineCreateObjectAction({
+  objectType: objProcurementRecord,
+  apiName: "normalize-record",
+  displayName: "Normalize Record",
+  description: "Normalizes a raw procurement record payload and validates Kotoba invariants.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    recordCode: reqStr(),
+    normalizedPayload: reqStr(),
+    ingestTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEstablishSocialEdge = defineCreateObjectAction({
+  objectType: objSocialGraphEdge,
+  apiName: "establish-social-edge",
+  displayName: "Establish Social Edge",
+  description: "Creates a directed social graph edge between two actors with configurable weight and type.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    edgeType: reqStr(),
+    edgeWeight: reqDbl(),
+    establishedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

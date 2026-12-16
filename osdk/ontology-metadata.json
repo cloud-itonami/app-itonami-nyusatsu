@@ -2,7 +2,7 @@
   "actionTypes": {
     "establish-social-edge": {
       "apiName": "establish-social-edge",
-      "description": "Creates a directed edge between two procurement actors in the social graph.",
+      "description": "Creates a directed social graph edge between two actors with configurable weight and type.",
       "displayName": "Establish Social Edge",
       "operations": [
         {
@@ -11,12 +11,12 @@
         }
       ],
       "parameters": {
-        "actorId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -29,15 +29,6 @@
           "required": true,
           "typeClasses": []
         },
-        "edgeId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EdgeId",
-          "required": true,
-          "typeClasses": []
-        },
         "edgeType": {
           "dataType": {
             "type": "string"
@@ -47,12 +38,30 @@
           "required": true,
           "typeClasses": []
         },
+        "edgeWeight": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "EdgeWeight",
+          "required": true,
+          "typeClasses": []
+        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -127,12 +136,30 @@
             }
           }
         },
-        "isActive": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revoked": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "Revoked",
           "required": false,
           "typeClasses": []
         },
@@ -153,15 +180,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "weight": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "Weight",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.establish-social-edge",
@@ -169,7 +187,7 @@
     },
     "ingest-batch": {
       "apiName": "ingest-batch",
-      "description": "Initiates a new Murakumo ingest batch from a registered source.",
+      "description": "Ingests a batch of procurement records through the Murakumo pipeline and tracks provenance.",
       "displayName": "Ingest Batch",
       "operations": [
         {
@@ -178,22 +196,22 @@
         }
       ],
       "parameters": {
-        "batchId": {
+        "batchCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BatchId",
+          "displayName": "BatchCode",
           "required": true,
           "typeClasses": []
         },
-        "completedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CompletedAt",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -211,6 +229,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -276,31 +303,49 @@
             }
           }
         },
+        "ingestedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IngestedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "recordCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "RecordCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "replayable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Replayable",
           "required": false,
           "typeClasses": []
         },
-        "sourceRegistry": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceRegistry",
-          "required": true,
-          "typeClasses": []
-        },
-        "startedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "StartedAt",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +372,7 @@
     },
     "issue-charter": {
       "apiName": "issue-charter",
-      "description": "Issues a new procurement charter and sets its active state.",
+      "description": "Issues a new procurement charter with execution mode, egress posture, and validation digest.",
       "displayName": "Issue Charter",
       "operations": [
         {
@@ -336,12 +381,21 @@
         }
       ],
       "parameters": {
-        "charterId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CharterId",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "charterCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CharterCode",
           "required": true,
           "typeClasses": []
         },
@@ -360,6 +414,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -425,39 +488,39 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": true,
-          "typeClasses": []
-        },
-        "issuedAt": {
+        "issuedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "IssuedAt",
+          "displayName": "IssuedTimestamp",
           "required": true,
           "typeClasses": []
         },
-        "revisionCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RevisionCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "title": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Title",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
           "required": true,
           "typeClasses": []
         },
@@ -485,7 +548,7 @@
     },
     "normalize-record": {
       "apiName": "normalize-record",
-      "description": "Applies normalization rules to a procurement record via the nyusatsu normalize method.",
+      "description": "Normalizes a raw procurement record payload and validates Kotoba invariants.",
       "displayName": "Normalize Record",
       "operations": [
         {
@@ -494,30 +557,12 @@
         }
       ],
       "parameters": {
-        "actorId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorId",
-          "required": false,
-          "typeClasses": []
-        },
-        "batchId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BatchId",
-          "required": false,
-          "typeClasses": []
-        },
-        "charterId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CharterId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -536,6 +581,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -601,49 +655,49 @@
             }
           }
         },
-        "isNormalized": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsNormalized",
-          "required": true,
-          "typeClasses": []
-        },
-        "lineItemCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "LineItemCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "normalizedAt": {
+        "ingestTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "NormalizedAt",
+          "displayName": "IngestTimestamp",
           "required": true,
           "typeClasses": []
         },
-        "recordId": {
+        "normalizedPayload": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RecordId",
+          "displayName": "NormalizedPayload",
           "required": true,
           "typeClasses": []
         },
-        "sourceUri": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceUri",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RecordCode",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -663,6 +717,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "validationPassed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ValidationPassed",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.normalize-record",
@@ -670,7 +733,7 @@
     },
     "register-actor": {
       "apiName": "register-actor",
-      "description": "Registers a new procurement actor into the nyusatsu graph.",
+      "description": "Registers a new procurement actor from a DID manifest, validating identity and setting active status.",
       "displayName": "Register Actor",
       "operations": [
         {
@@ -679,21 +742,21 @@
         }
       ],
       "parameters": {
-        "actorId": {
+        "activeStatus": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "ActorId",
-          "required": true,
+          "displayName": "ActiveStatus",
+          "required": false,
           "typeClasses": []
         },
-        "charterId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CharterId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -706,12 +769,12 @@
           "required": true,
           "typeClasses": []
         },
-        "displayName": {
+        "didIdentifier": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DisplayName",
+          "displayName": "DidIdentifier",
           "required": true,
           "typeClasses": []
         },
@@ -721,6 +784,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -786,30 +858,39 @@
             }
           }
         },
-        "registeredAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "RegisteredAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "role": {
+        "manifestUri": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Role",
+          "displayName": "ManifestUri",
           "required": true,
           "typeClasses": []
         },
-        "trustScore": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TrustScore",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -838,117 +919,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-nyusatsu under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "MurakumoIngestBatch": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,10 +1030,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "ingestedRecords",
+          "apiName": "recordEntries",
           "cardinality": "MANY",
-          "displayName": "ingestedRecords",
-          "linkTypeRid": "ri.MurakumoIngestBatch.batch-contains-records.ProcurementRecord",
+          "displayName": "recordEntries",
+          "linkTypeRid": "ri.MurakumoIngestBatch.batch-record.ProcurementRecord",
           "objectTypeApiName": "ProcurementRecord",
           "status": "ACTIVE"
         }
@@ -969,7 +1042,7 @@
         "aliases": [],
         "apiName": "MurakumoIngestBatch",
         "datasources": [],
-        "description": "A batch of records ingested through the Murakumo pipeline for nyusatsu processing.",
+        "description": "A batch of records ingested through the Murakumo pipeline, tracked for provenance and replay.",
         "displayName": "Murakumo Ingest Batch",
         "icon": {
           "color": "#2D72D2",
@@ -977,26 +1050,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "batchId",
+        "primaryKey": "entityId",
         "properties": {
-          "batchId": {
+          "batchCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BatchId",
-            "rid": "ri.MurakumoIngestBatch.batchId",
+            "displayName": "BatchCode",
+            "rid": "ri.MurakumoIngestBatch.batchCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "completedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CompletedAt",
-            "rid": "ri.MurakumoIngestBatch.completedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MurakumoIngestBatch.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1027,6 +1100,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.MurakumoIngestBatch.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1051,6 +1136,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ingestedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "IngestedAt",
+            "rid": "ri.MurakumoIngestBatch.ingestedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MurakumoIngestBatch.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "recordCount": {
             "dataType": {
               "type": "integer"
@@ -1063,24 +1172,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceRegistry": {
+          "replayable": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "SourceRegistry",
-            "rid": "ri.MurakumoIngestBatch.sourceRegistry",
+            "displayName": "Replayable",
+            "rid": "ri.MurakumoIngestBatch.replayable",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "StartedAt",
-            "rid": "ri.MurakumoIngestBatch.startedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MurakumoIngestBatch.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1114,14 +1223,14 @@
         },
         "rid": "ri.MurakumoIngestBatch",
         "status": "ACTIVE",
-        "titleProperty": "batchId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ProcurementActor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1130,28 +1239,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "participatedRecords",
+          "apiName": "charterRecords",
           "cardinality": "MANY",
-          "displayName": "participatedRecords",
-          "linkTypeRid": "ri.ProcurementActor.actor-participates-in-record.ProcurementRecord",
-          "objectTypeApiName": "ProcurementRecord",
+          "displayName": "charterRecords",
+          "linkTypeRid": "ri.ProcurementActor.actor-charter.ProcurementCharter",
+          "objectTypeApiName": "ProcurementCharter",
           "status": "ACTIVE"
         },
         {
-          "apiName": "outgoingEdges",
+          "apiName": "edgeRecords",
           "cardinality": "MANY",
-          "displayName": "outgoingEdges",
-          "linkTypeRid": "ri.ProcurementActor.actor-connected-via-edge.SocialGraphEdge",
+          "displayName": "edgeRecords",
+          "linkTypeRid": "ri.ProcurementActor.actor-edge.SocialGraphEdge",
           "objectTypeApiName": "SocialGraphEdge",
           "status": "ACTIVE"
         },
         {
-          "apiName": "authorizingCharter",
+          "apiName": "edgeRecord",
           "cardinality": "ONE",
-          "displayName": "authorizingCharter",
-          "foreignKeyPropertyApiName": "charterId",
-          "linkTypeRid": "ri.ProcurementCharter.charter-authorizes-actor.ProcurementActor",
-          "objectTypeApiName": "ProcurementCharter",
+          "displayName": "edgeRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SocialGraphEdge.edge-actor.ProcurementActor",
+          "objectTypeApiName": "SocialGraphEdge",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.nyusatsu-procurement-graph-to-repository-anchor.ProcurementActor",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.nyusatsu-procurement-graph-to-canonical-parent.ProcurementActor",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1159,7 +1286,7 @@
         "aliases": [],
         "apiName": "ProcurementActor",
         "datasources": [],
-        "description": "An entity (person or organization) participating in the nyusatsu procurement process.",
+        "description": "A registered participant in the procurement graph, identified by a DID and manifest.",
         "displayName": "Procurement Actor",
         "icon": {
           "color": "#2D72D2",
@@ -1167,26 +1294,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "actorId",
+        "primaryKey": "entityId",
         "properties": {
-          "actorId": {
+          "activeStatus": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "ActorId",
-            "rid": "ri.ProcurementActor.actorId",
+            "displayName": "ActiveStatus",
+            "rid": "ri.ProcurementActor.activeStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "charterId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CharterId",
-            "rid": "ri.ProcurementActor.charterId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProcurementActor.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1205,12 +1332,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "displayName": {
+          "didIdentifier": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DisplayName",
-            "rid": "ri.ProcurementActor.displayName",
+            "displayName": "DidIdentifier",
+            "rid": "ri.ProcurementActor.didIdentifier",
             "status": {
               "type": "active"
             },
@@ -1223,6 +1350,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ProcurementActor.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ProcurementActor.entityId",
             "status": {
               "type": "active"
             },
@@ -1253,36 +1392,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "RegisteredAt",
-            "rid": "ri.ProcurementActor.registeredAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "role": {
+          "manifestUri": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Role",
-            "rid": "ri.ProcurementActor.role",
+            "displayName": "ManifestUri",
+            "rid": "ri.ProcurementActor.manifestUri",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "trustScore": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "TrustScore",
-            "rid": "ri.ProcurementActor.trustScore",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProcurementActor.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.ProcurementActor.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProcurementActor.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1316,14 +1467,14 @@
         },
         "rid": "ri.ProcurementActor",
         "status": "ACTIVE",
-        "titleProperty": "actorId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ProcurementCharter": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1332,19 +1483,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedRecords",
-          "cardinality": "MANY",
-          "displayName": "governedRecords",
-          "linkTypeRid": "ri.ProcurementCharter.charter-governs-records.ProcurementRecord",
-          "objectTypeApiName": "ProcurementRecord",
+          "apiName": "actorRecord",
+          "cardinality": "ONE",
+          "displayName": "actorRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ProcurementActor.actor-charter.ProcurementCharter",
+          "objectTypeApiName": "ProcurementActor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "authorizedActors",
+          "apiName": "recordEntries",
           "cardinality": "MANY",
-          "displayName": "authorizedActors",
-          "linkTypeRid": "ri.ProcurementCharter.charter-authorizes-actor.ProcurementActor",
-          "objectTypeApiName": "ProcurementActor",
+          "displayName": "recordEntries",
+          "linkTypeRid": "ri.ProcurementCharter.charter-record.ProcurementRecord",
+          "objectTypeApiName": "ProcurementRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1352,7 +1504,7 @@
         "aliases": [],
         "apiName": "ProcurementCharter",
         "datasources": [],
-        "description": "A governance charter that defines the scope and invariants of a nyusatsu procurement cycle.",
+        "description": "A governance charter that authorizes execution scope and egress posture for procurement operations.",
         "displayName": "Procurement Charter",
         "icon": {
           "color": "#2D72D2",
@@ -1360,14 +1512,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "charterId",
+        "primaryKey": "entityId",
         "properties": {
-          "charterId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CharterId",
-            "rid": "ri.ProcurementCharter.charterId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProcurementCharter.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "charterCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CharterCode",
+            "rid": "ri.ProcurementCharter.charterCode",
             "status": {
               "type": "active"
             },
@@ -1398,6 +1562,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ProcurementCharter.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1422,48 +1598,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.ProcurementCharter.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "issuedAt": {
+          "issuedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "IssuedAt",
-            "rid": "ri.ProcurementCharter.issuedAt",
+            "displayName": "IssuedTimestamp",
+            "rid": "ri.ProcurementCharter.issuedTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "revisionCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "RevisionCount",
-            "rid": "ri.ProcurementCharter.revisionCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "title": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Title",
-            "rid": "ri.ProcurementCharter.title",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProcurementCharter.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProcurementCharter.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.ProcurementCharter.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1497,14 +1673,14 @@
         },
         "rid": "ri.ProcurementCharter",
         "status": "ACTIVE",
-        "titleProperty": "charterId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ProcurementRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1513,29 +1689,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "governingCharter",
+          "apiName": "charterRecord",
           "cardinality": "ONE",
-          "displayName": "governingCharter",
-          "foreignKeyPropertyApiName": "charterId",
-          "linkTypeRid": "ri.ProcurementCharter.charter-governs-records.ProcurementRecord",
+          "displayName": "charterRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ProcurementCharter.charter-record.ProcurementRecord",
           "objectTypeApiName": "ProcurementCharter",
           "status": "ACTIVE"
         },
         {
-          "apiName": "participatingActor",
+          "apiName": "batchRecord",
           "cardinality": "ONE",
-          "displayName": "participatingActor",
-          "foreignKeyPropertyApiName": "actorId",
-          "linkTypeRid": "ri.ProcurementActor.actor-participates-in-record.ProcurementRecord",
-          "objectTypeApiName": "ProcurementActor",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "sourceBatch",
-          "cardinality": "ONE",
-          "displayName": "sourceBatch",
-          "foreignKeyPropertyApiName": "batchId",
-          "linkTypeRid": "ri.MurakumoIngestBatch.batch-contains-records.ProcurementRecord",
+          "displayName": "batchRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MurakumoIngestBatch.batch-record.ProcurementRecord",
           "objectTypeApiName": "MurakumoIngestBatch",
           "status": "ACTIVE"
         }
@@ -1544,7 +1711,7 @@
         "aliases": [],
         "apiName": "ProcurementRecord",
         "datasources": [],
-        "description": "An individual procurement record ingested and normalized through the nyusatsu pipeline.",
+        "description": "A normalized procurement record produced by the normalize pipeline, linked to actors and charters.",
         "displayName": "Procurement Record",
         "icon": {
           "color": "#2D72D2",
@@ -1552,38 +1719,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "recordId",
+        "primaryKey": "entityId",
         "properties": {
-          "actorId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorId",
-            "rid": "ri.ProcurementRecord.actorId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "batchId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "BatchId",
-            "rid": "ri.ProcurementRecord.batchId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "charterId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CharterId",
-            "rid": "ri.ProcurementRecord.charterId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProcurementRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1614,6 +1757,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ProcurementRecord.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1638,60 +1793,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isNormalized": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsNormalized",
-            "rid": "ri.ProcurementRecord.isNormalized",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lineItemCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "LineItemCount",
-            "rid": "ri.ProcurementRecord.lineItemCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "normalizedAt": {
+          "ingestTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "NormalizedAt",
-            "rid": "ri.ProcurementRecord.normalizedAt",
+            "displayName": "IngestTimestamp",
+            "rid": "ri.ProcurementRecord.ingestTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordId": {
+          "normalizedPayload": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RecordId",
-            "rid": "ri.ProcurementRecord.recordId",
+            "displayName": "NormalizedPayload",
+            "rid": "ri.ProcurementRecord.normalizedPayload",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceUri": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceUri",
-            "rid": "ri.ProcurementRecord.sourceUri",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProcurementRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RecordCode",
+            "rid": "ri.ProcurementRecord.recordCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProcurementRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1721,18 +1876,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "validationPassed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ValidationPassed",
+            "rid": "ri.ProcurementRecord.validationPassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ProcurementRecord",
         "status": "ACTIVE",
-        "titleProperty": "recordId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SocialGraphEdge": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1741,11 +1908,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "connectedActor",
+          "apiName": "actorRecord",
           "cardinality": "ONE",
-          "displayName": "connectedActor",
-          "foreignKeyPropertyApiName": "actorId",
-          "linkTypeRid": "ri.ProcurementActor.actor-connected-via-edge.SocialGraphEdge",
+          "displayName": "actorRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ProcurementActor.actor-edge.SocialGraphEdge",
+          "objectTypeApiName": "ProcurementActor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "targetActorRecords",
+          "cardinality": "MANY",
+          "displayName": "targetActorRecords",
+          "linkTypeRid": "ri.SocialGraphEdge.edge-actor.ProcurementActor",
           "objectTypeApiName": "ProcurementActor",
           "status": "ACTIVE"
         }
@@ -1754,7 +1929,7 @@
         "aliases": [],
         "apiName": "SocialGraphEdge",
         "datasources": [],
-        "description": "A directed edge in the social graph connecting two procurement actors.",
+        "description": "A directed edge in the social graph connecting actors, established via establishSocialEdge action.",
         "displayName": "Social Graph Edge",
         "icon": {
           "color": "#2D72D2",
@@ -1762,14 +1937,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "edgeId",
+        "primaryKey": "entityId",
         "properties": {
-          "actorId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorId",
-            "rid": "ri.SocialGraphEdge.actorId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialGraphEdge.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1788,18 +1963,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "edgeId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EdgeId",
-            "rid": "ri.SocialGraphEdge.edgeId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "edgeType": {
             "dataType": {
               "type": "string"
@@ -1812,12 +1975,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "edgeWeight": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "EdgeWeight",
+            "rid": "ri.SocialGraphEdge.edgeWeight",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SocialGraphEdge.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SocialGraphEdge.entityId",
             "status": {
               "type": "active"
             },
@@ -1860,12 +2047,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialGraphEdge.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialGraphEdge.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revoked": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.SocialGraphEdge.isActive",
+            "displayName": "Revoked",
+            "rid": "ri.SocialGraphEdge.revoked",
             "status": {
               "type": "active"
             },
@@ -1895,13 +2106,70 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "weight": {
+          }
+        },
+        "rid": "ri.SocialGraphEdge",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "nyusatsuProcurementGraphGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "nyusatsuProcurementGraphGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.nyusatsu-procurement-graph-to-repository-anchor.ProcurementActor",
+          "objectTypeApiName": "ProcurementActor",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "Weight",
-            "rid": "ri.SocialGraphEdge.weight",
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
             "status": {
               "type": "active"
             },
@@ -1909,59 +2177,112 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.SocialGraphEdge",
+        "rid": "ri.gov.RepositoryAnchor",
         "status": "ACTIVE",
-        "titleProperty": "edgeId"
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "nyusatsuProcurementGraphDomainItems",
+          "cardinality": "MANY",
+          "displayName": "nyusatsuProcurementGraphDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.nyusatsu-procurement-graph-to-canonical-parent.ProcurementActor",
+          "objectTypeApiName": "ProcurementActor",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiNyusatsu",
-    "description": "Ontology for tracking nyusatsu (procurement) artifacts, actors, and social-graph relationships within the Murakumo ingestion pipeline.",
+    "description": "Governed procurement ontology for the Murakumo ingest pipeline, modelling actors, charters, records, batches, and social-graph edges with Kotoba-enforced invariants.",
     "displayName": "Nyusatsu Procurement Graph",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-nyusatsu-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
